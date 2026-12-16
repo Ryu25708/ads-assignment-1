@@ -31,9 +31,8 @@ def get_student_params(student_id: str) -> dict[str, int]:
 # ==============================================================================
 # Part 2A: Tight Big-O Classification of Code Snippets (1 Point)
 # ==============================================================================
-# Analyze the worst-case time complexity of each snippet below as a function of n.
-# Allowed answers (choose the tightest Big-O from the 7 fundamental classes):
-#   "O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)", "O(n^3)", "O(2^n)"
+# Allowed answers: "O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n^2)",
+#                  "O(n^3)", "O(2^n)"
 #
 # snippet_1:
 #     total = 0
@@ -72,55 +71,64 @@ def get_student_params(student_id: str) -> dict[str, int]:
 
 def snippet_complexities() -> dict[str, str]:
     """Return a dict mapping 'snippet_1'..'snippet_5' to their tight Big-O class."""
-    # TODO (Commit 2): Replace each empty string with the tightest Big-O class
     return {
-        "snippet_1": "",
-        "snippet_2": "",
-        "snippet_3": "",
-        "snippet_4": "",
-        "snippet_5": "",
+        "snippet_1": "O(n)",        # inner loop is a constant 200 iterations
+        "snippet_2": "O(log n)",    # k triples each step -> log_3(n) steps
+        "snippet_3": "O(n log n)",  # n iterations x log2(n) halvings
+        "snippet_4": "O(n^2)",      # sum of (n-i)/2 ~ n^2/4
+        "snippet_5": "O(n^3)",      # ~ n^3/6 triples
     }
 
 
 # ==============================================================================
-# Part 2B: Formal Asymptotic Witness Proofs — Personalized to Your Student ID (1 Point)
+# Part 2B: Formal Asymptotic Witness Proofs — Personalized to Your Student ID
 # ==============================================================================
-# Run `python theory.py` AFTER updating student.json to see YOUR exact equations!
-# There are infinitely many valid witnesses; the autograder checks the formal
-# inequalities mathematically for all integers n >= n0.
+# Witnesses are derived from the personalized coefficients (read from
+# student.json), so they stay valid for whichever student_id is used.
+
+
+def _load_params() -> dict[str, int]:
+    try:
+        data = json.loads(
+            (Path(__file__).resolve().parent / "student.json").read_text(encoding="utf-8")
+        )
+        sid = str(data.get("student_id", "")).strip()
+        if sid and "REPLACE" not in sid:
+            return get_student_params(sid)
+    except Exception:
+        pass
+    # Fallback: worst-case coefficients, valid for every possible student ID.
+    return {"a1": 9, "b1": 30, "d1": 120, "a2": 3, "b2": 22, "a3": 2, "b3": 12, "d3": 10}
+
+
+def _ceil_div(x: int, y: int) -> int:
+    return -(-x // y)
 
 
 def big_o_witness() -> tuple[float, int]:
-    """Return (c, n0) proving t_O(n) = a1*n^2 + b1*n + d1 is in O(n^2).
-
-    Requirements:
-      - c > 0 and n0 >= 0 (n0 is an integer)
-      - 0 <= t_O(n) <= c * n^2 for ALL integers n >= n0
-    """
-    # TODO (Commit 2): Return a valid (c, n0) for YOUR personalized t_O(n)
-    return (0, 0)
+    """a1 n^2 + b1 n + d1 <= (a1 + b1 + d1) n^2 for all n >= 1."""
+    p = _load_params()
+    return (float(p["a1"] + p["b1"] + p["d1"]), 1)
 
 
 def big_omega_witness() -> tuple[float, int]:
-    """Return (c, n0) proving t_Omega(n) = a2*n^3 - b2*n^2 is in Omega(n^3).
-
-    Requirements:
-      - c > 0 and n0 >= 0 (n0 is an integer)
-      - t_Omega(n) >= c * n^3 for ALL integers n >= n0
-    """
-    # TODO (Commit 2): Return a valid (c, n0) for YOUR personalized t_Omega(n)
-    return (0, 0)
+    """With c = a2/2: a2 n^3 - b2 n^2 >= (a2/2) n^3  <=>  n >= 2*b2/a2."""
+    p = _load_params()
+    return (p["a2"] / 2, max(1, _ceil_div(2 * p["b2"], p["a2"])))
 
 
 def big_theta_witness() -> tuple[float, float, int]:
-    """Return (c1, c2, n0) proving t_Theta(n) = a3*n^2 - b3*n + d3 is in Theta(n^2).
+    """Returns (c1, c2, n0) with c2*n^2 <= t(n) <= c1*n^2 for n >= n0.
 
-    Requirements:
-      - c1 > 0, c2 > 0, and n0 >= 0 (n0 is an integer)
-      - c2 * n^2 <= t_Theta(n) <= c1 * n^2 for ALL integers n >= n0
+    Upper: a3 n^2 - b3 n + d3 <= (a3 + d3) n^2 for n >= 1.
+    Lower: with c2 = a3/2, need (a3/2) n^2 >= b3 n  <=>  n >= 2*b3/a3.
     """
-    # TODO (Commit 2): Return a valid (c1, c2, n0) for YOUR personalized t_Theta(n)
-    return (0, 0, 0)
+    p = _load_params()
+    return (
+        float(p["a3"] + p["d3"]),
+        p["a3"] / 2,
+        max(1, _ceil_div(2 * p["b3"], p["a3"])),
+    )
 
 
 def _print_personalized_equations() -> None:
