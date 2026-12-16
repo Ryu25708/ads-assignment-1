@@ -35,8 +35,14 @@ def find_balance_point(weights: list[int]) -> int:
 
     Target Time Complexity: O(n)
     """
-    # TODO (Commit 4): Implement in O(n) time (avoid nested loops or slicing sum)
-    pass
+    total = sum(weights)
+    left = 0
+    for i, w in enumerate(weights):
+        # right sum = total - left - w
+        if left == total - left - w:
+            return i
+        left += w
+    return -1
 
 
 def has_schedule_conflict(slots: list[tuple[int, int]]) -> bool:
